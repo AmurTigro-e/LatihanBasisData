@@ -1,0 +1,124 @@
+-- =========================================================================
+-- DATABASE: db_akademik
+-- PROYEK: Latihan Basis Data Modular PHP untuk Siswa Semester 2
+-- =========================================================================
+
+-- Hapus database jika sudah ada agar bisa di-reset dengan bersih
+DROP DATABASE IF EXISTS db_akademik;
+CREATE DATABASE db_akademik;
+USE db_akademik;
+
+-- 1. TABEL USERS
+-- Menyimpan data kredensial akun pengguna (Admin & Siswa)
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL, -- Menyimpan password yang di-hash demi keamanan
+    nama VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    role ENUM('Admin', 'Siswa') NOT NULL DEFAULT 'Siswa',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================================================
+-- DATA AWAL (SEEDERS)
+-- Kredensial Default:
+-- 1. Username: admin  | Password: admin123
+-- 2. Username: siswa  | Password: siswa123
+-- Password di bawah di-hash menggunakan fungsi password_hash() bawaan PHP (Bcrypt)
+-- =========================================================================
+
+INSERT INTO users (username, password, nama, email, role) VALUES
+('admin', '$2y$10$BB9QgcR993sYbI5J9QK7MuOV96mwZPVn7JRRrxp3fm4l317s8TF5.', 'Administrator', 'admin@latihan.com', 'Admin'),
+('siswa', '$2y$10$OBNjttcacu.EZ9mhEXOH8eFV0IY4v9MGRXz3H0tvx.bYfGTyF2e2y', 'Siswa Latihan', 'siswa@latihan.com', 'Siswa');
+
+-- =========================================================================
+-- 2. TABEL MAHASISWA
+-- =========================================================================
+CREATE TABLE mahasiswa (
+    nim VARCHAR(10) PRIMARY KEY,
+    nama VARCHAR(50) DEFAULT NULL,
+    alamat TEXT DEFAULT NULL,
+    jurusan VARCHAR(50) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================================================
+-- 3. TABEL DOSEN
+-- =========================================================================
+CREATE TABLE dosen (
+    nidn VARCHAR(10) PRIMARY KEY,
+    nama_dosen VARCHAR(50) DEFAULT NULL,
+    keahlian VARCHAR(50) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================================================
+-- 4. TABEL MATA KULIAH
+-- =========================================================================
+CREATE TABLE mata_kuliah (
+    kode_mk VARCHAR(10) PRIMARY KEY,
+    nama_mk VARCHAR(50) DEFAULT NULL,
+    sks INT DEFAULT NULL,
+    nidn VARCHAR(10) DEFAULT NULL,
+    FOREIGN KEY (nidn) REFERENCES dosen(nidn)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================================================
+-- 5. TABEL KRS
+-- =========================================================================
+CREATE TABLE krs (
+    id_krs INT AUTO_INCREMENT PRIMARY KEY,
+    nim VARCHAR(10) DEFAULT NULL,
+    kode_mk VARCHAR(10) DEFAULT NULL,
+    semester INT DEFAULT NULL,
+    tahun_ajaran VARCHAR(10) DEFAULT NULL,
+    FOREIGN KEY (nim) REFERENCES mahasiswa(nim),
+    FOREIGN KEY (kode_mk) REFERENCES mata_kuliah(kode_mk)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================================================
+-- 6. TABEL NILAI
+-- =========================================================================
+CREATE TABLE nilai (
+    id_nilai INT AUTO_INCREMENT PRIMARY KEY,
+    id_krs INT DEFAULT NULL,
+    nilai_angka FLOAT DEFAULT NULL,
+    nilai_huruf CHAR(2) DEFAULT NULL,
+    FOREIGN KEY (id_krs) REFERENCES krs(id_krs)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================================================
+-- 7. TABEL LOG AKTIVITAS
+-- =========================================================================
+CREATE TABLE log_aktivitas (
+    id_log INT AUTO_INCREMENT PRIMARY KEY,
+    id_user INT DEFAULT NULL,
+    username VARCHAR(50) DEFAULT NULL,
+    aksi VARCHAR(50) NOT NULL,
+    tabel VARCHAR(50) NOT NULL,
+    keterangan TEXT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================================================
+-- DATA AWAL (SEEDERS)
+-- =========================================================================
+
+INSERT INTO users (username, password, nama, email, role) VALUES
+('admin', '$2y$10$BB9QgcR993sYbI5J9QK7MuOV96mwZPVn7JRRrxp3fm4l317s8TF5.', 'Administrator', 'admin@latihan.com', 'Admin'),
+('siswa', '$2y$10$OBNjttcacu.EZ9mhEXOH8eFV0IY4v9MGRXz3H0tvx.bYfGTyF2e2y', 'Siswa Latihan', 'siswa@latihan.com', 'Siswa');
+
+INSERT INTO mahasiswa (nim, nama, alamat, jurusan) VALUES
+('M001', 'Andi', 'Jakarta', 'Informatika');
+
+INSERT INTO dosen (nidn, nama_dosen, keahlian) VALUES
+('D001', 'Pak Budi', 'Database');
+
+INSERT INTO mata_kuliah (kode_mk, nama_mk, sks, nidn) VALUES
+('MK01', 'Basis Data', 3, 'D001');
+
+INSERT INTO krs (id_krs, nim, kode_mk, semester, tahun_ajaran) VALUES
+(1, 'M001', 'MK01', 3, '2025');
+
+INSERT INTO nilai (id_nilai, id_krs, nilai_angka, nilai_huruf) VALUES
+(1, 1, 85, 'A');
