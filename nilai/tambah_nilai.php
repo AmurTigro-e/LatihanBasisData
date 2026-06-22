@@ -4,11 +4,6 @@ $page_title = "Tambah Data Nilai";
 
 require_once '../koneksi.php';
 require_once '../functions.php';
-require_once '../layouts/header.php';
-require_once '../layouts/sidebar.php';
-require_once '../layouts/topbar.php';
-
-$krs_query = mysqli_query($koneksi, "SELECT krs.*, m.nama, mk.nama_mk FROM krs JOIN mahasiswa m ON krs.nim = m.nim JOIN mata_kuliah mk ON krs.kode_mk = mk.kode_mk");
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id_krs      = $_POST['id_krs'];
@@ -24,11 +19,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($query) {
         catat_log($koneksi, 'Tambah', 'nilai', "Menambahkan nilai KRS ID=$id_krs, Nilai=$nilai_angka");
-        echo "<script>alert('Data berhasil ditambahkan');window.location='nilai.php';</script>";
+        header("Location: nilai.php");
+        exit;
     } else {
         echo "<script>alert('Gagal menambahkan data: " . mysqli_error($koneksi) . "');</script>";
     }
 }
+
+require_once '../layouts/header.php';
+cek_admin();
+require_once '../layouts/sidebar.php';
+require_once '../layouts/topbar.php';
+
+$krs_query = mysqli_query($koneksi, "SELECT krs.*, m.nama, mk.nama_mk FROM krs JOIN mahasiswa m ON krs.nim = m.nim JOIN mata_kuliah mk ON krs.kode_mk = mk.kode_mk");
 ?>
 
     <div class="card">

@@ -25,8 +25,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         exit;
     }
 
-    // 4. Gunakan Prepared Statements untuk keamanan ekstra (menghindari SQL Injection)
-    // Ini adalah metode terbaik untuk diajarkan pada siswa semester 2
+    // 4. Cek apakah tabel users ada
+    $check_table = mysqli_query($koneksi, "SHOW TABLES LIKE 'users'");
+    if (mysqli_num_rows($check_table) == 0) {
+        $_SESSION['error'] = "Tabel 'users' tidak ditemukan. Jalankan db.mysql di phpMyAdmin terlebih dahulu.";
+        header("Location: login.php");
+        exit;
+    }
+
+    // 5. Gunakan Prepared Statements untuk keamanan ekstra (menghindari SQL Injection)
     $query = "SELECT * FROM users WHERE username = ?";
     $stmt = mysqli_prepare($koneksi, $query);
 

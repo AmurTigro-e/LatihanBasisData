@@ -4,9 +4,6 @@ $page_title = "Edit Data KRS";
 
 require_once '../koneksi.php';
 require_once '../functions.php';
-require_once '../layouts/header.php';
-require_once '../layouts/sidebar.php';
-require_once '../layouts/topbar.php';
 
 $id_krs = $_GET['id_krs'] ?? '';
 
@@ -23,9 +20,6 @@ if (!$row) {
     exit;
 }
 
-$mhs_query = mysqli_query($koneksi, "SELECT * FROM mahasiswa");
-$mk_query  = mysqli_query($koneksi, "SELECT * FROM mata_kuliah");
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nim          = $_POST['nim'];
     $kode_mk      = $_POST['kode_mk'];
@@ -36,11 +30,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($update) {
         catat_log($koneksi, 'Edit', 'krs', "Mengedit KRS ID=$id_krs");
-        echo "<script>alert('Data berhasil diupdate');window.location='krs.php';</script>";
+        header("Location: krs.php");
+        exit;
     } else {
         echo "<script>alert('Gagal mengupdate data: " . mysqli_error($koneksi) . "');</script>";
     }
 }
+
+require_once '../layouts/header.php';
+cek_admin();
+require_once '../layouts/sidebar.php';
+require_once '../layouts/topbar.php';
+
+$mhs_query = mysqli_query($koneksi, "SELECT * FROM mahasiswa");
+$mk_query  = mysqli_query($koneksi, "SELECT * FROM mata_kuliah");
 ?>
 
     <div class="card">

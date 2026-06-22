@@ -4,9 +4,6 @@ $page_title = "Edit Data Mata Kuliah";
 
 require_once '../koneksi.php';
 require_once '../functions.php';
-require_once '../layouts/header.php';
-require_once '../layouts/sidebar.php';
-require_once '../layouts/topbar.php';
 
 $kode_mk = $_GET['kode_mk'] ?? '';
 
@@ -23,8 +20,6 @@ if (!$row) {
     exit;
 }
 
-$dosen_query = mysqli_query($koneksi, "SELECT * FROM dosen");
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama_mk = $_POST['nama_mk'];
     $sks     = $_POST['sks'];
@@ -34,11 +29,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($update) {
         catat_log($koneksi, 'Edit', 'mata_kuliah', "Mengedit MK Kode=$kode_mk");
-        echo "<script>alert('Data berhasil diupdate');window.location='mata_kuliah.php';</script>";
+        header("Location: mata_kuliah.php");
+        exit;
     } else {
         echo "<script>alert('Gagal mengupdate data: " . mysqli_error($koneksi) . "');</script>";
     }
 }
+
+require_once '../layouts/header.php';
+cek_admin();
+require_once '../layouts/sidebar.php';
+require_once '../layouts/topbar.php';
+
+$dosen_query = mysqli_query($koneksi, "SELECT * FROM dosen");
 ?>
 
     <div class="card">

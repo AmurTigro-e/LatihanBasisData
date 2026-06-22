@@ -4,9 +4,6 @@ $page_title = "Edit Data Dosen";
 
 require_once '../koneksi.php';
 require_once '../functions.php';
-require_once '../layouts/header.php';
-require_once '../layouts/sidebar.php';
-require_once '../layouts/topbar.php';
 
 $nidn = $_GET['nidn'] ?? '';
 
@@ -31,11 +28,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($update) {
         catat_log($koneksi, 'Edit', 'dosen', "Mengedit dosen NIDN=$nidn");
-        echo "<script>alert('Data berhasil diupdate');window.location='dosen.php';</script>";
+        header("Location: dosen.php");
+        exit;
     } else {
         echo "<script>alert('Gagal mengupdate data: " . mysqli_error($koneksi) . "');</script>";
     }
 }
+
+require_once '../layouts/header.php';
+cek_admin();
+require_once '../layouts/sidebar.php';
+require_once '../layouts/topbar.php';
 ?>
 
     <div class="card">

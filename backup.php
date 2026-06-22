@@ -3,12 +3,22 @@
 $page_title = "Backup Database";
 
 require_once 'koneksi.php';
-require_once 'layouts/header.php';
-require_once 'layouts/sidebar.php';
-require_once 'layouts/topbar.php';
+require_once 'functions.php';
 
 $base_url = '/LatihanBasisData';
 $backup_dir = __DIR__ . '/backup';
+
+// Handle download SEBELUM layout (agar header() bisa work)
+if (isset($_GET['action']) && $_GET['action'] === 'download' && isset($_GET['file'])) {
+    $filepath = $backup_dir . '/' . basename($_GET['file']);
+    if (file_exists($filepath)) {
+        header('Content-Type: application/sql');
+        header('Content-Disposition: attachment; filename="' . basename($filepath) . '"');
+        header('Content-Length: ' . filesize($filepath));
+        readfile($filepath);
+        exit;
+    }
+}
 
 if (!is_dir($backup_dir)) {
     mkdir($backup_dir, 0777, true);
@@ -59,25 +69,17 @@ if (isset($_GET['action']) && $_GET['action'] === 'backup') {
         }
     }
 
-    file_put_contents($filepath, $sql);
-
-    if (file_exists($filepath)) {
-        $message = "<script>alert('Backup berhasil: $filename');</script>";
+    if (file_put_contents($filepath, $sql)) {
+        $message = "<div class='alert alert-success'>Backup berhasil: $filename</div>";
     } else {
-        $message = "<script>alert('Gagal membuat backup');</script>";
+        $message = "<div class='alert alert-danger'>Gagal membuat backup</div>";
     }
 }
 
-if (isset($_GET['action']) && $_GET['action'] === 'download' && isset($_GET['file'])) {
-    $filepath = $backup_dir . '/' . basename($_GET['file']);
-    if (file_exists($filepath)) {
-        header('Content-Type: application/sql');
-        header('Content-Disposition: attachment; filename="' . basename($filepath) . '"');
-        header('Content-Length: ' . filesize($filepath));
-        readfile($filepath);
-        exit;
-    }
-}
+require_once 'layouts/header.php';
+cek_admin();
+require_once 'layouts/sidebar.php';
+require_once 'layouts/topbar.php';
 
 $backup_files = glob($backup_dir . '/*.sql');
 usort($backup_files, function($a, $b) {

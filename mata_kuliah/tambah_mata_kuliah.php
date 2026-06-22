@@ -4,11 +4,6 @@ $page_title = "Tambah Data Mata Kuliah";
 
 require_once '../koneksi.php';
 require_once '../functions.php';
-require_once '../layouts/header.php';
-require_once '../layouts/sidebar.php';
-require_once '../layouts/topbar.php';
-
-$dosen_query = mysqli_query($koneksi, "SELECT * FROM dosen");
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kode_mk = $_POST['kode_mk'];
@@ -20,11 +15,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($query) {
         catat_log($koneksi, 'Tambah', 'mata_kuliah', "Menambahkan MK Kode=$kode_mk, Nama=$nama_mk");
-        echo "<script>alert('Data berhasil ditambahkan');window.location='mata_kuliah.php';</script>";
+        header("Location: mata_kuliah.php");
+        exit;
     } else {
         echo "<script>alert('Gagal menambahkan data: " . mysqli_error($koneksi) . "');</script>";
     }
 }
+
+require_once '../layouts/header.php';
+cek_admin();
+require_once '../layouts/sidebar.php';
+require_once '../layouts/topbar.php';
+
+$dosen_query = mysqli_query($koneksi, "SELECT * FROM dosen");
 ?>
 
     <div class="card">

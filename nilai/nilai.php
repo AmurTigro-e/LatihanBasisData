@@ -18,9 +18,11 @@ if (!$query) {
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
             <h2 class="card-title">Data Nilai</h2>
 
+            <?php if ($_SESSION['role'] === 'Admin') { ?>
             <a href="tambah_nilai.php" class="btn btn-primary">
                 Tambah Data
             </a>
+            <?php } ?>
         </div>
 
         <div class="table-container">
@@ -52,6 +54,7 @@ if (!$query) {
                         <td><?= $row['nilai_angka']; ?></td>
                         <td><strong><?= $row['nilai_huruf']; ?></strong></td>
                         <td>
+                            <?php if ($_SESSION['role'] === 'Admin') { ?>
                             <a href="edit_nilai.php?id_nilai=<?= $row['id_nilai']; ?>"
                                class="btn-action btn-edit">
                                Edit
@@ -62,6 +65,9 @@ if (!$query) {
                                onclick="return confirm('Yakin ingin menghapus data ini?')">
                                Hapus
                             </a>
+                            <?php } else { ?>
+                            <span class="text-muted">-</span>
+                            <?php } ?>
                         </td>
                     </tr>
                     <?php } ?>

@@ -2,6 +2,8 @@
 
 require_once '../koneksi.php';
 require_once '../functions.php';
+session_start();
+cek_admin();
 
 $kode_mk = $_GET['kode_mk'] ?? '';
 

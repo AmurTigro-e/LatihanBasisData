@@ -2,6 +2,8 @@
 
 require_once '../koneksi.php';
 require_once '../functions.php';
+session_start();
+cek_admin();
 
 $id_krs = $_GET['id_krs'] ?? '';
 

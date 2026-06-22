@@ -4,9 +4,6 @@ $page_title = "Tambah Data Mahasiswa";
 
 require_once '../koneksi.php';
 require_once '../functions.php';
-require_once '../layouts/header.php';
-require_once '../layouts/sidebar.php';
-require_once '../layouts/topbar.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nim     = $_POST['nim'];
@@ -18,11 +15,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($query) {
         catat_log($koneksi, 'Tambah', 'mahasiswa', "Menambahkan mahasiswa NIM=$nim, Nama=$nama");
-        echo "<script>alert('Data berhasil ditambahkan');window.location='mahasiswa.php';</script>";
+        header("Location: mahasiswa.php");
+        exit;
     } else {
         echo "<script>alert('Gagal menambahkan data: " . mysqli_error($koneksi) . "');</script>";
     }
 }
+
+require_once '../layouts/header.php';
+cek_admin();
+require_once '../layouts/sidebar.php';
+require_once '../layouts/topbar.php';
 ?>
 
     <div class="card">

@@ -4,9 +4,6 @@ $page_title = "Tambah Data Dosen";
 
 require_once '../koneksi.php';
 require_once '../functions.php';
-require_once '../layouts/header.php';
-require_once '../layouts/sidebar.php';
-require_once '../layouts/topbar.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nidn       = $_POST['nidn'];
@@ -17,11 +14,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($query) {
         catat_log($koneksi, 'Tambah', 'dosen', "Menambahkan dosen NIDN=$nidn, Nama=$nama_dosen");
-        echo "<script>alert('Data berhasil ditambahkan');window.location='dosen.php';</script>";
+        header("Location: dosen.php");
+        exit;
     } else {
         echo "<script>alert('Gagal menambahkan data: " . mysqli_error($koneksi) . "');</script>";
     }
 }
+
+require_once '../layouts/header.php';
+cek_admin();
+require_once '../layouts/sidebar.php';
+require_once '../layouts/topbar.php';
 ?>
 
     <div class="card">
