@@ -16,21 +16,29 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL, -- Menyimpan password yang di-hash demi keamanan
     nama VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL,
-    role ENUM('Admin', 'Siswa') NOT NULL DEFAULT 'Siswa',
+    nim VARCHAR(10) DEFAULT NULL,
+    nidn VARCHAR(10) DEFAULT NULL,
+    role ENUM('Admin', 'Dosen', 'Siswa') NOT NULL DEFAULT 'Siswa',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- =========================================================================
 -- DATA AWAL (SEEDERS)
 -- Kredensial Default:
--- 1. Username: admin  | Password: admin123
--- 2. Username: siswa  | Password: siswa123
+-- 1. Username: admin    | Password: admin123
+-- 2. Username: siswa    | Password: siswa123
+-- 3. Username: ariq     | Password: A001
+-- 4. Username: Arie_Setiawan | Password: D001 (dosen Basis Data)
+-- 5. Username: bu_ani       | Password: D002 (dosen Pemrograman Web)
 -- Password di bawah di-hash menggunakan fungsi password_hash() bawaan PHP (Bcrypt)
 -- =========================================================================
 
-INSERT INTO users (username, password, nama, email, role) VALUES
-('admin', '$2y$10$BB9QgcR993sYbI5J9QK7MuOV96mwZPVn7JRRrxp3fm4l317s8TF5.', 'Administrator', 'admin@latihan.com', 'Admin'),
-('siswa', '$2y$10$OBNjttcacu.EZ9mhEXOH8eFV0IY4v9MGRXz3H0tvx.bYfGTyF2e2y', 'Siswa Latihan', 'siswa@latihan.com', 'Siswa');
+INSERT INTO users (username, password, nama, email, nim, nidn, role) VALUES
+('admin', '$2y$10$BB9QgcR993sYbI5J9QK7MuOV96mwZPVn7JRRrxp3fm4l317s8TF5.', 'Administrator', 'admin@latihan.com', NULL, NULL, 'Admin'),
+('siswa', '$2y$10$OBNjttcacu.EZ9mhEXOH8eFV0IY4v9MGRXz3H0tvx.bYfGTyF2e2y', 'Siswa Latihan', 'siswa@latihan.com', 'M001', NULL, 'Siswa'),
+('ariq', '$2y$10$haedcrba.x6kTAABBrTMz.chLijouKpubPYGc71OQUCO8wkV.DhZq', 'Ariq', 'ariq@latihan.com', 'A001', NULL, 'Siswa'),
+('Arie_Setiawan', '$2y$10$WzynGxk3A/A2jxPSCPm/puhebq6K7ZFo2WrlP3/sUVxxtV8S489oG', 'Arie Setiawan', 'arie_setiawan@latihan.com', NULL, 'D001', 'Dosen'),
+('bu_ani', '$2y$10$8bWHiZRxovQxMGWf9IOexe69KWC30ARb91M7lrB6aaGbdYWIRGrGq', 'Bu Ani', 'bu_ani@latihan.com', NULL, 'D002', 'Dosen');
 
 -- =========================================================================
 -- 2. TABEL MAHASISWA
@@ -63,7 +71,20 @@ CREATE TABLE mata_kuliah (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- =========================================================================
--- 5. TABEL KRS
+-- 5. TABEL JADWAL KULIAH
+-- =========================================================================
+CREATE TABLE jadwal_kuliah (
+    id_jadwal INT AUTO_INCREMENT PRIMARY KEY,
+    kode_mk VARCHAR(10) DEFAULT NULL,
+    hari ENUM('Senin','Selasa','Rabu','Kamis','Jumat') NOT NULL,
+    jam_mulai TIME NOT NULL,
+    jam_selesai TIME NOT NULL,
+    ruang VARCHAR(20) DEFAULT NULL,
+    FOREIGN KEY (kode_mk) REFERENCES mata_kuliah(kode_mk)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================================================
+-- 6. TABEL KRS
 -- =========================================================================
 CREATE TABLE krs (
     id_krs INT AUTO_INCREMENT PRIMARY KEY,
@@ -71,12 +92,15 @@ CREATE TABLE krs (
     kode_mk VARCHAR(10) DEFAULT NULL,
     semester INT DEFAULT NULL,
     tahun_ajaran VARCHAR(10) DEFAULT NULL,
+    status ENUM('pending', 'disetujui', 'ditolak') DEFAULT 'pending',
+    approved_by VARCHAR(10) DEFAULT NULL,
     FOREIGN KEY (nim) REFERENCES mahasiswa(nim),
-    FOREIGN KEY (kode_mk) REFERENCES mata_kuliah(kode_mk)
+    FOREIGN KEY (kode_mk) REFERENCES mata_kuliah(kode_mk),
+    FOREIGN KEY (approved_by) REFERENCES dosen(nidn)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- =========================================================================
--- 6. TABEL NILAI
+-- 7. TABEL NILAI
 -- =========================================================================
 CREATE TABLE nilai (
     id_nilai INT AUTO_INCREMENT PRIMARY KEY,
@@ -87,7 +111,7 @@ CREATE TABLE nilai (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- =========================================================================
--- 7. TABEL LOG AKTIVITAS
+-- 8. TABEL LOG AKTIVITAS
 -- =========================================================================
 CREATE TABLE log_aktivitas (
     id_log INT AUTO_INCREMENT PRIMARY KEY,
@@ -104,21 +128,49 @@ CREATE TABLE log_aktivitas (
 -- DATA AWAL (SEEDERS)
 -- =========================================================================
 
-INSERT INTO users (username, password, nama, email, role) VALUES
-('admin', '$2y$10$BB9QgcR993sYbI5J9QK7MuOV96mwZPVn7JRRrxp3fm4l317s8TF5.', 'Administrator', 'admin@latihan.com', 'Admin'),
-('siswa', '$2y$10$OBNjttcacu.EZ9mhEXOH8eFV0IY4v9MGRXz3H0tvx.bYfGTyF2e2y', 'Siswa Latihan', 'siswa@latihan.com', 'Siswa');
+INSERT INTO users (username, password, nama, email, nim, nidn, role) VALUES
+('admin', '$2y$10$BB9QgcR993sYbI5J9QK7MuOV96mwZPVn7JRRrxp3fm4l317s8TF5.', 'Administrator', 'admin@latihan.com', NULL, NULL, 'Admin'),
+('siswa', '$2y$10$OBNjttcacu.EZ9mhEXOH8eFV0IY4v9MGRXz3H0tvx.bYfGTyF2e2y', 'Siswa Latihan', 'siswa@latihan.com', 'M001', NULL, 'Siswa'),
+('ariq', '$2y$10$haedcrba.x6kTAABBrTMz.chLijouKpubPYGc71OQUCO8wkV.DhZq', 'Ariq', 'ariq@latihan.com', 'A001', NULL, 'Siswa'),
+('Arie_Setiawan', '$2y$10$WzynGxk3A/A2jxPSCPm/puhebq6K7ZFo2WrlP3/sUVxxtV8S489oG', 'Arie Setiawan', 'arie_setiawan@latihan.com', NULL, 'D001', 'Dosen'),
+('bu_ani', '$2y$10$8bWHiZRxovQxMGWf9IOexe69KWC30ARb91M7lrB6aaGbdYWIRGrGq', 'Bu Ani', 'bu_ani@latihan.com', NULL, 'D002', 'Dosen');
 
 INSERT INTO mahasiswa (nim, nama, alamat, jurusan) VALUES
-('M001', 'Andi', 'Jakarta', 'Informatika');
+('M001', 'Andi', 'Jakarta', 'Informatika'),
+('A001', 'Ariq', 'Bandung', 'Sistem Informasi');
 
 INSERT INTO dosen (nidn, nama_dosen, keahlian) VALUES
-('D001', 'Pak Budi', 'Database');
+('D001', 'Arie Setiawan', 'Database'),
+('D002', 'Bu Ani', 'Pemrograman');
 
 INSERT INTO mata_kuliah (kode_mk, nama_mk, sks, nidn) VALUES
-('MK01', 'Basis Data', 3, 'D001');
+('MK01', 'Basis Data', 3, 'D001'),
+('MK02', 'Pemrograman Web', 3, 'D002');
 
-INSERT INTO krs (id_krs, nim, kode_mk, semester, tahun_ajaran) VALUES
-(1, 'M001', 'MK01', 3, '2025');
+INSERT INTO jadwal_kuliah (kode_mk, hari, jam_mulai, jam_selesai, ruang) VALUES
+('MK01', 'Senin', '08:00', '09:30', '101'),
+('MK02', 'Rabu', '10:00', '11:30', '102');
+
+INSERT INTO krs (id_krs, nim, kode_mk, semester, tahun_ajaran, status, approved_by) VALUES
+(1, 'M001', 'MK01', 3, '2025', 'disetujui', 'D001'),
+(2, 'M001', 'MK02', 3, '2025', 'disetujui', 'D002'),
+(3, 'A001', 'MK01', 1, '2025', 'disetujui', 'D001');
 
 INSERT INTO nilai (id_nilai, id_krs, nilai_angka, nilai_huruf) VALUES
-(1, 1, 85, 'A');
+(1, 1, 85, 'A'),
+(2, 2, 72, 'B'),
+(3, 3, 90, 'A');
+
+-- =========================================================================
+-- ALTER & INSERT untuk database lama (jika sudah ada datanya)
+-- =========================================================================
+-- ALTER TABLE users ADD COLUMN nim VARCHAR(10) DEFAULT NULL AFTER email;
+-- ALTER TABLE users ADD COLUMN nidn VARCHAR(10) DEFAULT NULL AFTER nim;
+-- ALTER TABLE users MODIFY role ENUM('Admin','Dosen','Siswa') NOT NULL DEFAULT 'Siswa';
+-- ALTER TABLE krs ADD COLUMN status ENUM('pending','disetujui','ditolak') DEFAULT 'pending' AFTER tahun_ajaran;
+-- ALTER TABLE krs ADD COLUMN approved_by VARCHAR(10) DEFAULT NULL AFTER status;
+-- CREATE TABLE jadwal_kuliah (id_jadwal INT AUTO_INCREMENT PRIMARY KEY, kode_mk VARCHAR(10), hari ENUM('Senin','Selasa','Rabu','Kamis','Jumat') NOT NULL, jam_mulai TIME NOT NULL, jam_selesai TIME NOT NULL, ruang VARCHAR(20), FOREIGN KEY (kode_mk) REFERENCES mata_kuliah(kode_mk));
+-- INSERT INTO jadwal_kuliah (kode_mk, hari, jam_mulai, jam_selesai, ruang) VALUES ('MK01', 'Senin', '08:00', '09:30', '101'), ('MK02', 'Rabu', '10:00', '11:30', '102');
+-- INSERT INTO users (username, password, nama, email, nim, nidn, role) VALUES ('Arie_Setiawan', '$2y$10$WzynGxk3A/A2jxPSCPm/puhebq6K7ZFo2WrlP3/sUVxxtV8S489oG', 'Arie Setiawan', 'arie_setiawan@latihan.com', NULL, 'D001', 'Dosen'), ('bu_ani', '$2y$10$8bWHiZRxovQxMGWf9IOexe69KWC30ARb91M7lrB6aaGbdYWIRGrGq', 'Bu Ani', 'bu_ani@latihan.com', NULL, 'D002', 'Dosen');
+-- UPDATE krs SET status = 'disetujui', approved_by = 'D001' WHERE id_krs IN (1,3);
+-- UPDATE krs SET status = 'disetujui', approved_by = 'D002' WHERE id_krs = 2;

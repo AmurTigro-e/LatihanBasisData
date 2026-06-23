@@ -58,6 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $_SESSION['username'] = $user['username'];
                 $_SESSION['nama']     = $user['nama'];
                 $_SESSION['role']     = $user['role'];
+                $_SESSION['nim']      = $user['nim'] ?? null;
+                $_SESSION['nidn']     = $user['nidn'] ?? null;
 
                 // Alihkan ke halaman utama dashboard
                 header("Location: dashboard.php");

@@ -36,14 +36,22 @@ $sidebar_menus = [
         'icon'  => 'fa-solid fa-graduation-cap'
     ],
     [
+        'label' => 'Konfirmasi KRS',
+        'url'   => $base_url . '/konfirmasi_krs.php',
+        'icon'  => 'fa-solid fa-check-double',
+        'dosen' => true
+    ],
+    [
         'label' => 'Log Aktivitas',
         'url'   => $base_url . '/log_aktivitas.php',
-        'icon'  => 'fa-solid fa-clock-rotate-left'
+        'icon'  => 'fa-solid fa-clock-rotate-left',
+        'admin' => true
     ],
     [
         'label' => 'Backup Database',
         'url'   => $base_url . '/backup.php',
-        'icon'  => 'fa-solid fa-database'
+        'icon'  => 'fa-solid fa-database',
+        'admin' => true
     ]
 ];
 ?>
@@ -52,8 +60,8 @@ $sidebar_menus = [
 <aside class="sidebar" id="sidebar">
     <!-- Header Sidebar (Logo & Nama Proyek) -->
     <div class="sidebar-header">
-        <div class="logo-icon">L</div>
-        <span class="logo-text">Latihan BD</span>
+        <div class="logo-icon">A</div>
+        <span class="logo-text">Akademik</span>
     </div>
 
     <!-- Daftar Navigasi -->
@@ -62,7 +70,8 @@ $sidebar_menus = [
         
         <?php foreach ($sidebar_menus as $menu) : ?>
             <?php 
-                // Cek apakah menu saat ini cocok dengan halaman aktif
+                if (!empty($menu['admin']) && $_SESSION['role'] !== 'Admin') continue;
+                if (!empty($menu['dosen']) && $_SESSION['role'] !== 'Dosen') continue;
                 $is_active = ($current_page == $menu['url']) ? 'active' : '';
             ?>
             <li class="menu-item <?= $is_active; ?>">

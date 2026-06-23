@@ -26,7 +26,7 @@ unset($_SESSION['success']);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk - Latihan Basis Data</title>
+    <title>Masuk - Akademik </title>
     
     <?php $base_url = '/LatihanBasisData'; ?>
 
@@ -43,7 +43,7 @@ unset($_SESSION['success']);
             
             <!-- Header Kartu Login -->
             <div class="login-header">
-                <h2>LATIHAN BASIS DATA</h2>
+                <h2>Akademik</h2>
                 <p>Silakan masuk ke akun Anda</p>
             </div>
 

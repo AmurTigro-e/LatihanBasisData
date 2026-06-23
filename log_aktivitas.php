@@ -3,7 +3,9 @@
 $page_title = "Log Aktivitas";
 
 require_once 'koneksi.php';
+require_once 'functions.php';
 require_once 'layouts/header.php';
+cek_admin();
 require_once 'layouts/sidebar.php';
 require_once 'layouts/topbar.php';
 

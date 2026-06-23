@@ -671,6 +671,17 @@ a {
     margin-bottom: 24px;
 }
 
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr; }
+}
+
 .stat-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);

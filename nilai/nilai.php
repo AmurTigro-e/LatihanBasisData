@@ -7,7 +7,15 @@ require_once '../layouts/header.php';
 require_once '../layouts/sidebar.php';
 require_once '../layouts/topbar.php';
 
-$query = mysqli_query($koneksi, "SELECT n.*, krs.nim, krs.kode_mk, krs.semester, krs.tahun_ajaran, m.nama, mk.nama_mk FROM nilai n JOIN krs ON n.id_krs = krs.id_krs JOIN mahasiswa m ON krs.nim = m.nim JOIN mata_kuliah mk ON krs.kode_mk = mk.kode_mk");
+$role = $_SESSION['role'];
+if ($role === 'Admin') {
+    $condition = '';
+} elseif ($role === 'Dosen') {
+    $condition = "WHERE mk.nidn = '" . $_SESSION['nidn'] . "'";
+} else {
+    $condition = "WHERE krs.nim = '" . $_SESSION['nim'] . "'";
+}
+$query = mysqli_query($koneksi, "SELECT n.*, krs.nim, krs.kode_mk, krs.semester, krs.tahun_ajaran, m.nama, mk.nama_mk FROM nilai n JOIN krs ON n.id_krs = krs.id_krs JOIN mahasiswa m ON krs.nim = m.nim JOIN mata_kuliah mk ON krs.kode_mk = mk.kode_mk $condition");
 
 if (!$query) {
     die("Error: " . mysqli_error($koneksi));
@@ -18,7 +26,7 @@ if (!$query) {
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
             <h2 class="card-title">Data Nilai</h2>
 
-            <?php if ($_SESSION['role'] === 'Admin') { ?>
+            <?php if ($role === 'Admin') { ?>
             <a href="tambah_nilai.php" class="btn btn-primary">
                 Tambah Data
             </a>
@@ -54,7 +62,7 @@ if (!$query) {
                         <td><?= $row['nilai_angka']; ?></td>
                         <td><strong><?= $row['nilai_huruf']; ?></strong></td>
                         <td>
-                            <?php if ($_SESSION['role'] === 'Admin') { ?>
+                            <?php if ($role === 'Admin') { ?>
                             <a href="edit_nilai.php?id_nilai=<?= $row['id_nilai']; ?>"
                                class="btn-action btn-edit">
                                Edit
